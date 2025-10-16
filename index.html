@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Model Evaluation Form</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --container-padding: 30px;
+            --form-group-margin: 20px;
+            --border-radius: 8px;
+            --button-padding: 12px 20px;
+            --font-size-base: 16px;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            padding: 15px;
+            filter: grayscale(100%);
+            -webkit-filter: grayscale(100%);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: clamp(20px, var(--container-padding), 40px);
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            filter: grayscale(100%);
+            -webkit-filter: grayscale(100%);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: clamp(20px, 2rem, 30px);
+            color: #333;
+            font-size: clamp(1.5rem, 4vw, 2rem);
+        }
+
+        .form-grid {
+            display: grid;
+            gap: var(--form-group-margin);
+            grid-template-columns: 1fr;
+        }
+
+        @media (min-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: clamp(15px, 2vw, 25px);
+            }
+            
+            .form-grid > *:nth-child(2n) {
+                margin-left: 0;
+            }
+            
+            /* Screenshot takes full width on desktop */
+            .form-group-screenshot {
+                grid-column: 1 / -1;
+            }
+        }
+
+        .form-group {
+            position: relative;
+            width: 100%;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+        }
+
+        .required {
+            color: #cc0000;
+        }
+
+        select, input[type="text"], input[type="url"], input[type="file"], textarea {
+            width: 100%;
+            padding: clamp(10px, 2vw, 12px);
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            font-size: clamp(14px, 3vw, 16px);
+            background-color: #fafafa;
+            color: #333;
+            transition: border-color 0.3s;
+            min-height: 44px; /* Touch-friendly */
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+            max-height: 300px;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: #999;
+        }
+
+        .error {
+            border-color: #cc0000 !important;
+            background-color: #ffe6e6;
+        }
+
+        .success {
+            border-color: #006600 !important;
+            background-color: #e6ffe6;
+        }
+
+        .error-message {
+            color: #cc0000;
+            font-size: clamp(12px, 2.5vw, 14px);
+            margin-top: 5px;
+            display: none;
+            padding: 8px;
+            background-color: #ffe6e6;
+            border-radius: 3px;
+            border-left: 3px solid #cc0000;
+            word-break: break-word;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .file-info, #promptCounter {
+            font-size: clamp(11px, 2vw, 12px);
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .preview {
+            margin-top: 10px;
+        }
+
+        .preview img {
+            max-width: 100%;
+            height: auto;
+            max-height: clamp(150px, 25vw, 250px);
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            display: block;
+            object-fit: contain;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: clamp(20px, 3vw, 30px);
+            grid-column: 1 / -1;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 120px;
+            padding: var(--button-padding);
+            border: none;
+            border-radius: 4px;
+            font-size: clamp(14px, 3vw, 16px);
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            min-height: 44px; /* Touch-friendly */
+        }
+
+        @media (max-width: 480px) {
+            .button-group {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+
+        .btn-submit {
+            background-color: #666;
+            color: white;
+            order: 1;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            background-color: #555;
+        }
+
+        .btn-submit:disabled {
+            background-color: #999;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .btn-clear {
+            background-color: #ccc;
+            color: #333;
+            order: 2;
+        }
+
+        .btn-clear:hover {
+            background-color: #bbb;
+        }
+
+        /* Loading spinner */
+        .btn-loading::after {
+            content: '';
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            margin-left: 8px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            .error {
+                border-width: 3px !important;
+            }
+            
+            .success {
+                border-width: 3px !important;
+            }
+        }
+
+        /* Reduced motion support */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Dark mode support (still grayscale) */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background-color: #333;
+            }
+            
+            .container {
+                background: #444;
+                color: #ddd;
+            }
+            
+            select, input, textarea {
+                background-color: #555;
+                color: #ddd;
+                border-color: #666;
+            }
+            
+            .btn-clear {
+                background-color: #666;
+                color: #ddd;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                filter: none;
+                -webkit-filter: none;
+                background: white;
+                color: black;
+                padding: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+                border: 1px solid #000;
+                padding: 20px;
+                max-width: none;
+            }
+            
+            button {
+                display: none;
+            }
+            
+            .error-message {
+                display: block !important;
+                background: #ffe6e6;
+                color: #000;
+            }
+        }
+
+        /* Landscape orientation on mobile */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .container {
+                padding: 15px;
+            }
+            
+            textarea {
+                min-height: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI Model Evaluation</h1>
+        
+        <form id="aiForm" novalidate>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="modelSelect">Commercial AI Model: <span class="required">*</span></label>
+                    <select id="modelSelect" name="model" required>
+                        <option value="">Select an AI model</option>
+                        <option value="chatgpt">ChatGPT</option>
+                        <option value="meta">Meta</option>
+                        <option value="claude">Claude</option>
+                        <option value="grok">Grok</option>
+                        <option value="deepseek">DeepSeek</option>
+                    </select>
+                    <div class="error-message" id="modelError">Please select an AI model.</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="link">Results Link:</label>
+                    <input 
+                        type="url" 
+                        id="link" 
+                        name="link" 
+                        placeholder="https://example.com/results"
+                        pattern="https?://.+" 
+                        title="Please enter a valid URL starting with http:// or https://"
+                    >
+                    <div class="error-message" id="linkError">Please enter a valid URL (http:// or https:// required).</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="prompt">Prompt: <span class="required">*</span></label>
+                    <textarea 
+                        id="prompt" 
+                        name="prompt" 
+                        placeholder="Enter your test prompt here..."
+                        required
+                        maxlength="5000"
+                    ></textarea>
+                    <div class="error-message" id="promptError">Prompt is required and must be between 10-5000 characters.</div>
+                    <div id="promptCounter" class="file-info">0/5000 characters</div>
+                </div>
+
+                <div class="form-group form-group-screenshot">
+                    <label for="screenshot">Screenshot of Results:</label>
+                    <input 
+                        type="file" 
+                        id="screenshot" 
+                        name="screenshot" 
+                        accept="image/jpeg,image/png,image/gif,image/webp"
+                        data-max-size="5242880"
+                    >
+                    <div id="screenshotError" class="error-message"></div>
+                    <div id="fileInfo" class="file-info"></div>
+                    <div id="preview" class="preview"></div>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn-submit" id="submitBtn">Submit</button>
+                <button type="button" class="btn-clear" onclick="clearForm()">Clear Form</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        class FormValidator {
+            constructor() {
+                this.form = document.getElementById('aiForm');
+                this.submitBtn = document.getElementById('submitBtn');
+                this.isSubmitting = false;
+                
+                this.initializeEventListeners();
+                this.updateCharacterCounter();
+                this.updateSubmitButtonState();
+            }
+
+            initializeEventListeners() {
+                // Model selection
+                document.getElementById('modelSelect').addEventListener('change', () => {
+                    this.validateField('modelSelect');
+                    this.updateSubmitButtonState();
+                });
+
+                // Prompt validation
+                const prompt = document.getElementById('prompt');
+                prompt.addEventListener('input', () => {
+                    this.validateField('prompt');
+                    this.updateCharacterCounter();
+                    this.updateSubmitButtonState();
+                });
+                prompt.addEventListener('blur', () => {
+                    this.validateField('prompt');
+                });
+
+                // Screenshot validation
+                document.getElementById('screenshot').addEventListener('change', (e) => {
+                    this.validateScreenshot(e.target);
+                    this.updateSubmitButtonState();
+                });
+
+                // URL validation
+                const linkInput = document.getElementById('link');
+                linkInput.addEventListener('input', () => {
+                    this.validateField('link');
+                    this.updateSubmitButtonState();
+                });
+                linkInput.addEventListener('blur', () => this.validateField('link'));
+
+                // Form submission
+                this.form.addEventListener('submit', (e) => this.handleSubmit(e));
+
+                // Resize listener for responsive updates
+                window.addEventListener('resize', () => {
+                    this.updateSubmitButtonState();
+                });
+            }
+
+            validateField(fieldId) {
+                const field = document.getElementById(fieldId);
+                const errorElement = document.getElementById(fieldId + 'Error');
+                let isValid = true;
+                let errorMessage = '';
+
+                if (fieldId === 'modelSelect') {
+                    isValid = field.value !== '';
+                    errorMessage = isValid ? '' : 'Please select an AI model.';
+                } else if (fieldId === 'prompt') {
+                    const value = field.value.trim();
+                    isValid = value.length >= 10 && value.length <= 5000;
+                    errorMessage = isValid ? '' : 
+                        value.length === 0 ? 'Prompt is required.' : 
+                        value.length < 10 ? 'Prompt must be at least 10 characters.' : 
+                        'Prompt is too long (max 5000 characters).';
+                } else if (fieldId === 'link') {
+                    const value = field.value.trim();
+                    if (value === '') {
+                        isValid = true;
+                        errorMessage = '';
+                    } else {
+                        try {
+                            const url = new URL(value);
+                            isValid = value.match(/^https?:\/\//);
+                            errorMessage = isValid ? '' : 'URL must start with http:// or https://';
+                        } catch {
+                            isValid = false;
+                            errorMessage = 'Please enter a valid URL.';
+                        }
+                    }
+                }
+
+                this.setFieldState(field, errorElement, isValid, errorMessage);
+                return isValid;
+            }
+
+            validateScreenshot(fileInput) {
+                const errorElement = document.getElementById('screenshotError');
+                const fileInfo = document.getElementById('fileInfo');
+                const preview = document.getElementById('preview');
+                let isValid = true;
+                let errorMessage = '';
+
+                if (!fileInput.files[0]) {
+                    errorElement.classList.remove('show');
+                    fileInfo.textContent = '';
+                    preview.innerHTML = '';
+                    return true;
+                }
+
+                const file = fileInput.files[0];
+                const maxSize = parseInt(fileInput.dataset.maxSize);
+                const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+
+                if (!allowedTypes.includes(file.type)) {
+                    isValid = false;
+                    errorMessage = 'Please select a valid image file (JPEG, PNG, GIF, WebP).';
+                } else if (file.size > maxSize) {
+                    isValid = false;
+                    errorMessage = `File size must be less than ${Math.round(maxSize/1024/1024)}MB.`;
+                }
+
+                if (isValid) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        preview.innerHTML = `<img src="${e.target.result}" alt="Screenshot preview">`;
+                    };
+                    reader.readAsDataURL(file);
+                    fileInfo.textContent = `${file.name} (${Math.round(file.size/1024)}KB)`;
+                } else {
+                    preview.innerHTML = '';
+                    fileInfo.textContent = '';
+                }
+
+                this.setFieldState(fileInput, errorElement, isValid, errorMessage);
+                return isValid;
+            }
+
+            setFieldState(field, errorElement, isValid, message) {
+                field.classList.toggle('error', !isValid);
+                field.classList.toggle('success', isValid && field.value);
+                
+                errorElement.textContent = message;
+                errorElement.classList.toggle('show', !isValid && message);
+            }
+
+            updateCharacterCounter() {
+                const prompt = document.getElementById('prompt');
+                const counter = document.getElementById('promptCounter');
+                const length = prompt.value.length;
+                counter.textContent = `${length}/5000 characters`;
+                
+                counter.style.color = length > 4500 ? '#cc0000' : '';
+            }
+
+            updateSubmitButtonState() {
+                const isFormValid = this.validateForm();
+                this.submitBtn.disabled = !isFormValid || this.isSubmitting;
+            }
+
+            validateForm() {
+                const fields = ['modelSelect', 'prompt'];
+                let isValid = true;
+
+                fields.forEach(fieldId => {
+                    if (!this.validateField(fieldId)) {
+                        isValid = false;
+                    }
+                });
+
+                const screenshotInput = document.getElementById('screenshot');
+                if (screenshotInput.files[0] && !this.validateScreenshot(screenshotInput)) {
+                    isValid = false;
+                }
+
+                if (!this.validateField('link')) {
+                    isValid = false;
+                }
+
+                return isValid;
+            }
+
+            async handleSubmit(e) {
+                e.preventDefault();
+                
+                if (this.isSubmitting) return;
+                
+                if (!this.validateForm()) {
+                    alert('Please fix the errors in the form before submitting.');
+                    return;
+                }
+
+                this.isSubmitting = true;
+                this.submitBtn.disabled = true;
+                this.submitBtn.classList.add('btn-loading');
+                this.submitBtn.textContent = 'Submitting';
+
+                try {
+                    const formData = new FormData(this.form);
+                    const model = document.getElementById('modelSelect').value;
+                    const prompt = document.getElementById('prompt').value;
+                    const screenshot = document.getElementById('screenshot').files[0];
+                    const link = document.getElementById('link').value;
+
+                    console.log('Form submitted:', {
+                        model,
+                        prompt: prompt.substring(0, 100) + '...',
+                        screenshot: screenshot ? screenshot.name : null,
+                        link
+                    });
+
+                    await new Promise(resolve => setTimeout(resolve, 2000));
+                    
+                    alert('Form submitted successfully! Check console for details.');
+                    this.clearForm();
+                } catch (error) {
+                    console.error('Submission error:', error);
+                    alert('Error submitting form. Please try again.');
+                } finally {
+                    this.isSubmitting = false;
+                    this.submitBtn.disabled = false;
+                    this.submitBtn.classList.remove('btn-loading');
+                    this.submitBtn.textContent = 'Submit';
+                    this.updateSubmitButtonState();
+                }
+            }
+
+            clearForm() {
+                this.form.reset();
+                document.querySelectorAll('.error, .success').forEach(el => {
+                    el.classList.remove('error', 'success');
+                });
+                document.querySelectorAll('.error-message').forEach(el => {
+                    el.classList.remove('show');
+                });
+                document.getElementById('preview').innerHTML = '';
+                document.getElementById('fileInfo').textContent = '';
+                this.updateCharacterCounter();
+                this.updateSubmitButtonState();
+            }
+        }
+
+        // Initialize validator
+        document.addEventListener('DOMContentLoaded', () => {
+            new FormValidator();
+        });
+
+        // Global clear function for button
+        function clearForm() {
+            const validator = window.formValidator || new FormValidator();
+            validator.clearForm();
+        }
+
+        // Ensure grayscale filter applies to all elements
+        document.addEventListener('DOMContentLoaded', () => {
+            document.documentElement.style.filter = 'grayscale(100%)';
+            document.body.style.filter = 'grayscale(100%)';
+        });
+    </script>
+</body>
+</html>
